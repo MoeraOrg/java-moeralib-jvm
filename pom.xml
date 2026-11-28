@@ -5,7 +5,7 @@
 
     <groupId>org.moera</groupId>
     <artifactId>moeralib-jvm</artifactId>
-    <version>0.19.0</version>
+    <version>0.19.1</version>
 
     <name>moeralib-jvm</name>
     <description>JVM-specific bindings for the Moera Java library</description>
@@ -52,6 +52,12 @@
 
     <dependencies>
         <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.12.2</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
             <groupId>org.moera</groupId>
             <artifactId>moeralib</artifactId>
             <version>${moeralib.version}</version>
@@ -75,6 +81,11 @@
 
     <build>
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.6</version>
+            </plugin>
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>versions-maven-plugin</artifactId>
