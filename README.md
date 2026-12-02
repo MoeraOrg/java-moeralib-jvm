@@ -17,13 +17,13 @@ dependencies explicitly and select compatible versions:
 <dependency>
     <groupId>org.moera</groupId>
     <artifactId>moeralib</artifactId>
-    <version>0.19.0</version>
+    <version>0.19.5-SNAPSHOT</version>
 </dependency>
 
 <dependency>
     <groupId>org.moera</groupId>
     <artifactId>moeralib-jvm</artifactId>
-    <version>0.19.1-SNAPSHOT</version>
+    <version>0.19.2-SNAPSHOT</version>
 </dependency>
 ```
 

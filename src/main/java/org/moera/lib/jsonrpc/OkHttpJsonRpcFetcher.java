@@ -3,13 +3,14 @@ package org.moera.lib.jsonrpc;
 import java.io.IOException;
 import java.util.function.Function;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.RequestBody;
 import okhttp3.Response;
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.ObjectMapper;
+import org.moera.lib.util.JsonUtil;
 
 /**
  * This class is responsible for fetching responses from a remote JSON-RPC server using the OkHttp client.
@@ -20,7 +21,7 @@ public class OkHttpJsonRpcFetcher implements Function<JsonRpcRequest, JsonRpcRes
 
     private final String url;
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = JsonUtil.createMapper();
     private final OkHttpClient client = new OkHttpClient();
 
     /**
@@ -46,27 +47,30 @@ public class OkHttpJsonRpcFetcher implements Function<JsonRpcRequest, JsonRpcRes
     public JsonRpcResponse apply(JsonRpcRequest jsonRpcRequest) {
         assert MEDIA_TYPE_JSON != null;
 
+        String body;
         try {
-            String body = objectMapper.writeValueAsString(jsonRpcRequest);
-            Request request = new Request.Builder()
-                .url(url)
-                .method("POST", RequestBody.create(body, MEDIA_TYPE_JSON))
-                .addHeader("accept", MEDIA_TYPE_JSON.toString())
-                .build();
-            try (Response response = client.newCall(request).execute()) {
-                if (response.body() == null) {
-                    throw new JsonRpcException("Request returned an empty result");
-                }
-                try {
-                    return objectMapper.readValue(response.body().string(), JsonRpcResponse.class);
-                } catch (JacksonException e) {
-                    throw new JsonRpcException("Error parsing JSON", e);
-                }
-            } catch (IOException e) {
-                throw new JsonRpcConnectionException("Request failed", e);
-            }
-        } catch (JacksonException e) {
+            body = objectMapper.writeValueAsString(jsonRpcRequest);
+        } catch (JsonProcessingException e) {
             throw new JsonRpcException("Error converting to JSON", e);
+        }
+
+        Request request = new Request.Builder()
+            .url(url)
+            .method("POST", RequestBody.create(body, MEDIA_TYPE_JSON))
+            .addHeader("accept", MEDIA_TYPE_JSON.toString())
+            .build();
+        try (Response response = client.newCall(request).execute()) {
+            if (response.body() == null) {
+                throw new JsonRpcException("Request returned an empty result");
+            }
+            String responseBody = response.body().string();
+            try {
+                return objectMapper.readValue(responseBody, JsonRpcResponse.class);
+            } catch (JsonProcessingException e) {
+                throw new JsonRpcException("Error parsing JSON", e);
+            }
+        } catch (IOException e) {
+            throw new JsonRpcConnectionException("Request failed", e);
         }
     }
 
